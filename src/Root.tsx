@@ -1,9 +1,17 @@
+
 import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 
-// Each <Composition> is an entry in the sidebar!
+import { OpeningScene } from "./OpeningScene/OpeningScene";
+import {
+  OPENING_SCENE_DURATION_IN_FRAMES,
+  OPENING_SCENE_FPS,
+  OPENING_SCENE_HEIGHT,
+  OPENING_SCENE_WIDTH,
+  openingSceneDefaultProps,
+} from "./OpeningScene/config";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -21,6 +29,7 @@ export const RemotionRoot: React.FC = () => {
             logoColor2: "#86A8E7",
           }}
         />
+
         <Composition
           id="Title"
           component={Title}
@@ -34,23 +43,29 @@ export const RemotionRoot: React.FC = () => {
           }}
         />
       </Folder>
+
       <Composition
-        // You can take the "id" to render a video:
-        // bunx remotion render HelloWorld
         id="HelloWorld"
         component={HelloWorld}
         durationInFrames={150}
         fps={30}
         width={1920}
         height={1080}
-        // You can override these props for each render:
-        // https://www.remotion.dev/docs/parametrized-rendering
         defaultProps={{
           titleText: "Welcome to Remotion",
           titleColor: "#000000",
         }}
       />
 
+      <Composition
+        id="OpeningScene"
+        component={OpeningScene}
+        durationInFrames={OPENING_SCENE_DURATION_IN_FRAMES}
+        fps={OPENING_SCENE_FPS}
+        width={OPENING_SCENE_WIDTH}
+        height={OPENING_SCENE_HEIGHT}
+        defaultProps={openingSceneDefaultProps}
+      />
     </>
   );
 };
