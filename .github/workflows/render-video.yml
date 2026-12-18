@@ -25,6 +25,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Download video from GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p public/footage
+          gh release download v1.0 \
+            --pattern "*.mp4" \
+            --dir public/footage
+
+          ASSET=$(find public/footage -maxdepth 1 -name "*.mp4" -print -quit)
+
+          if [ -z "$ASSET" ]; then
+            echo "MP4 dosyası bulunamadı."
+            exit 1
+          fi
+
+          mv "$ASSET" public/footage/factory.mp4
+
       - name: Render Opening Scene Preview
         run: |
           mkdir -p out
