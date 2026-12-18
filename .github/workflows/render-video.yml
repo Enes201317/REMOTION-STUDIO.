@@ -10,7 +10,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -23,14 +23,19 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Render video
-        run: npx remotion render HelloWorld out/video.mp4
+      - name: Render Opening Scene Preview
+        run: |
+          mkdir -p out
+          npx remotion render OpeningScene out/opening-preview.mp4 \
+            --scale=0.5 \
+            --codec=h264 \
+            --crf=20
 
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: Remotion-Video
-          path: out/video.mp4
+          name: OpeningScene-Preview
+          path: out/opening-preview.mp4
           retention-days: 7
