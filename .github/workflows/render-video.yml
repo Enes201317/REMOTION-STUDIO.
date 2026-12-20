@@ -1,5 +1,5 @@
 
-name: Yapay Zeka - Gorunmeyen Yaris
+name: Documentary Preflight Test
 
 on:
   workflow_dispatch:
@@ -8,12 +8,12 @@ permissions:
   contents: read
 
 jobs:
-  render:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -25,26 +25,45 @@ jobs:
         run: |
           unzip -o "documentary-pack (1).zip" -d .
 
-      - name: Verify Audio
+      - name: Verify Voiceover
         run: |
-          test -f public/audio/voiceover.mp3
+          test -s public/audio/voiceover.mp3
+          echo "Seslendirme dosyasi bulundu."
           ls -lh public/audio/voiceover.mp3
+
+      - name: Generate Music and Sound Effects
+        run: |
+          node scripts/generate-audio.mjs
+
+      - name: Verify Audio Files
+        run: |
+          set -e
+          test -s public/audio/music.wav
+          test -s public/audio/sfx-hit.wav
+          test -s public/audio/sfx-thud.wav
+          test -s public/audio/sfx-whoosh.wav
+          test -s public/audio/sfx-riser.wav
+          test -s public/audio/sfx-tick.wav
+          test -s public/audio/sfx-ping.wav
+          echo "Tum ses dosyalari hazir."
 
       - name: Install Dependencies
         run: npm install
 
-      - name: Render Full Documentary
-        run: |
-          mkdir -p out
-          npx remotion render Documentary out/yapay-zeka-gorunmeyen-yaris.mp4 \
-            --codec=h264 \
-            --crf=18 \
-            --pixel-format=yuv420p \
-            --concurrency=2
+      - name: Verify Remotion Compositions
+        run: npx remotion compositions
 
-      - name: Upload Documentary
+      - name: Run Documentary Smoke Test
+        env:
+          GL_MODE: swangle
+          COMP_ID: DocumentaryVideo
+        run: node scripts/smoke.mjs
+
+      - name: Upload Test Frames
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Yapay-Zeka-Gorunmeyen-Yaris
-          path: out/yapay-zeka-gorunmeyen-yaris.mp4
+          name: Documentary-Smoke-Test
+          path: out/smoke/
+          if-no-files-found: warn
           retention-days: 7
