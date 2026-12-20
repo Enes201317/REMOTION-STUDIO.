@@ -1,5 +1,5 @@
 
-name: Documentary Package Check
+name: Yapay Zeka - Gorunmeyen Yaris
 
 on:
   workflow_dispatch:
@@ -8,29 +8,43 @@ permissions:
   contents: read
 
 jobs:
-  inspect:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 120
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract documentary package
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract Documentary Package
         run: |
           unzip -o "documentary-pack (1).zip" -d .
 
-      - name: Show documentary files
+      - name: Verify Audio
         run: |
-          echo "===== DOCUMENTARY FILES ====="
-          find src/Documentary -type f | sort
-
-      - name: Show documentary Root.tsx
-        run: |
-          echo "===== ROOT.TSX ====="
-          cat src/Root.tsx
-
-      - name: Check voiceover
-        run: |
-          echo "===== AUDIO FILE ====="
+          test -f public/audio/voiceover.mp3
           ls -lh public/audio/voiceover.mp3
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Render Full Documentary
+        run: |
+          mkdir -p out
+          npx remotion render Documentary out/yapay-zeka-gorunmeyen-yaris.mp4 \
+            --codec=h264 \
+            --crf=18 \
+            --pixel-format=yuv420p \
+            --concurrency=2
+
+      - name: Upload Documentary
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yapay-Zeka-Gorunmeyen-Yaris
+          path: out/yapay-zeka-gorunmeyen-yaris.mp4
+          retention-days: 7
