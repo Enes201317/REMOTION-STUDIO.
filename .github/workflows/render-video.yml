@@ -1,5 +1,5 @@
 
-name: Documentary - Parts 3 and 4
+name: Documentary - Parts 5 to 8
 
 on:
   workflow_dispatch:
@@ -15,14 +15,24 @@ jobs:
 
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         include:
-          - part: "03"
-            start: 4260
-            end: 6389
-          - part: "04"
-            start: 6390
-            end: 8519
+          - part: "05"
+            start: 8520
+            end: 10649
+
+          - part: "06"
+            start: 10650
+            end: 12779
+
+          - part: "07"
+            start: 12780
+            end: 14909
+
+          - part: "08"
+            start: 14910
+            end: 17058
 
     steps:
       - name: Checkout Repository
