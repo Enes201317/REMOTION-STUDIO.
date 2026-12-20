@@ -1,5 +1,5 @@
 
-name: Documentary Preflight Test
+name: Documentary - Part 1
 
 on:
   workflow_dispatch:
@@ -8,9 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  preflight:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 360
 
     steps:
       - name: Checkout Repository
@@ -25,19 +25,15 @@ jobs:
         run: |
           unzip -o "documentary-pack (1).zip" -d .
 
-      - name: Verify Voiceover
-        run: |
-          test -s public/audio/voiceover.mp3
-          echo "Seslendirme dosyasi bulundu."
-          ls -lh public/audio/voiceover.mp3
-
-      - name: Generate Music and Sound Effects
-        run: |
-          node scripts/generate-audio.mjs
-
-      - name: Verify Audio Files
+      - name: Prepare Audio
         run: |
           set -e
+          test -s public/audio/voiceover.mp3
+          node scripts/generate-audio.mjs
+
+      - name: Verify Assets
+        run: |
+          test -s public/audio/voiceover.mp3
           test -s public/audio/music.wav
           test -s public/audio/sfx-hit.wav
           test -s public/audio/sfx-thud.wav
@@ -45,25 +41,30 @@ jobs:
           test -s public/audio/sfx-riser.wav
           test -s public/audio/sfx-tick.wav
           test -s public/audio/sfx-ping.wav
-          echo "Tum ses dosyalari hazir."
+          echo "Tum dosyalar hazir."
 
       - name: Install Dependencies
         run: npm install
 
-      - name: Verify Remotion Compositions
+      - name: Verify Composition
         run: npx remotion compositions
 
-      - name: Run Documentary Smoke Test
-        env:
-          GL_MODE: swangle
-          COMP_ID: DocumentaryVideo
-        run: node scripts/smoke.mjs
+      - name: Render Part 1
+        run: |
+          mkdir -p out
 
-      - name: Upload Test Frames
-        if: always()
+          npx remotion render Documentary \
+            out/yapay-zeka-part-01.mp4 \
+            --frames=0-2129 \
+            --codec=h264 \
+            --crf=18 \
+            --pixel-format=yuv420p \
+            --concurrency=2
+
+      - name: Upload Part 1
         uses: actions/upload-artifact@v4
         with:
-          name: Documentary-Smoke-Test
-          path: out/smoke/
-          if-no-files-found: warn
+          name: Yapay-Zeka-Part-01
+          path: out/yapay-zeka-part-01.mp4
+          if-no-files-found: error
           retention-days: 7
