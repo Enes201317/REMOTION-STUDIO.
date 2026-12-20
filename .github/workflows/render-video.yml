@@ -1,4 +1,5 @@
-name: Documentary - Part 2
+
+name: Documentary - Parts 3 and 4
 
 on:
   workflow_dispatch:
@@ -8,8 +9,20 @@ permissions:
 
 jobs:
   render:
+    name: Render Part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: "03"
+            start: 4260
+            end: 6389
+          - part: "04"
+            start: 6390
+            end: 8519
 
     steps:
       - name: Checkout Repository
@@ -49,22 +62,22 @@ jobs:
       - name: Verify Composition
         run: npx remotion compositions
 
-      - name: Render Part 2
+      - name: Render Documentary Part
         run: |
           mkdir -p out
 
           npx remotion render Documentary \
-            out/yapay-zeka-part-02.mp4 \
-            --frames=2130-4259 \
+            out/yapay-zeka-part-${{ matrix.part }}.mp4 \
+            --frames=${{ matrix.start }}-${{ matrix.end }} \
             --codec=h264 \
             --crf=18 \
             --pixel-format=yuv420p \
             --concurrency=2
 
-      - name: Upload Part 2
+      - name: Upload Documentary Part
         uses: actions/upload-artifact@v4
         with:
-          name: Yapay-Zeka-Part-02
-          path: out/yapay-zeka-part-02.mp4
+          name: Yapay-Zeka-Part-${{ matrix.part }}
+          path: out/yapay-zeka-part-${{ matrix.part }}.mp4
           if-no-files-found: error
           retention-days: 7
