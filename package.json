@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@react-three/fiber": "9.2.0",
+    "@remotion/bundler": "4.0.550",
     "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
     "@remotion/three": "4.0.550",
     "@remotion/zod-types": "4.0.550",
     "react": "19.3.1",
